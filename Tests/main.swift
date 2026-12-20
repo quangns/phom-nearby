@@ -418,3 +418,162 @@ for n in (ProcessInfo.processInfo.environment["N_ONLY"].flatMap(Int.init).map { 
   try testNewRoom(n,.star,privateRoom: false,loseWiFi: true)
   try testNewRoom(n,.mesh,privateRoom: true,loseWiFi: true)
 }
+
+// Closer to the real iOS adapters than RadioBus:
+// - Bonjour-style raw IDs contain the advertised name, so a host renaming its
+//   advert (public -> hidden when the roster locks) shows up as lost + found;
+// - several radios run at once (LAN, Apple P2P, BLE) and every dial creates a
+//   separate socket, including both directions of the same pair;
+// - events of different sockets interleave in a random order (per-socket order
+//   is preserved), like callbacks from Network.framework and CoreBluetooth.
+final class RealisticBus {
+  struct Sock: Hashable { let device: Int; let kind: RadioKind; let raw: String }
+  var rng = SystemRandomNumberGenerator()
+  var devices: [RoomNetwork] = []
+  var games: [NetworkGame] = []
+  var screens: [Int: Screen] = [:]
+  var adverts: [Int: [RadioKind: String]] = [:]
+  var links: [Sock: Sock] = [:]
+  // One FIFO per receiving socket (or per discovery stream): order inside a
+  // socket is preserved, different sockets interleave randomly.
+  var queues: [String: [(Int, RadioKind, LinkEvent)]] = [:]
+  var now: UInt64 = 10_000
+  var counter = 0
+  func rawID(_ device: Int, _ name: String) -> String { "svc:\(device):\(name)" }
+  func lane(_ e: (Int, RadioKind, LinkEvent)) -> String {
+    switch e.2 {
+    case .connected(let r), .bytes(let r, _), .closed(let r): return "\(e.0)/\(e.1.rawValue)/\(r)"
+    default: return "\(e.0)/\(e.1.rawValue)/discovery"
+    }
+  }
+  func post(_ e: (Int, RadioKind, LinkEvent)) { queues[lane(e), default: []].append(e) }
+  func post(stream: [(Int, RadioKind, LinkEvent)]) { for e in stream { post(e) } }
+  func advertise(_ device: Int, _ kind: RadioKind, _ name: String) {
+    let old = adverts[device]?[kind]
+    adverts[device, default: [:]][kind] = name
+    for other in devices.indices where other != device {
+      if let old { post((other, kind, .lost(rawID(device, old)))) }
+      post((other, kind, .found(rawID(device, name), name)))
+    }
+  }
+  func connect(_ device: Int, _ kind: RadioKind, _ raw: String) {
+    let parts = raw.split(separator: ":", maxSplits: 2)
+    guard parts.count == 3, let other = Int(parts[1]), adverts[other]?[kind] == String(parts[2]) else {
+      post((device, kind, .closed(raw))); return
+    }
+    counter += 1
+    let a = Sock(device: device, kind: kind, raw: raw)
+    let b = Sock(device: other, kind: kind, raw: "in:\(counter)")
+    links[a] = b; links[b] = a
+    post((other, kind, .connected(b.raw)))
+    post((device, kind, .connected(a.raw)))
+  }
+  func write(_ s: Sock, _ data: Data) throws {
+    guard let peer = links[s] else { throw Fault.peer }
+    var parts: [(Int, RadioKind, LinkEvent)] = []
+    var rest = data
+    while !rest.isEmpty {
+      let n = min(rest.count, s.kind == .ble ? 182 : 1400)
+      parts.append((peer.device, peer.kind, .bytes(peer.raw, Data(rest.prefix(n)))))
+      rest.removeFirst(n)
+    }
+    post(stream: parts)
+  }
+  func disconnect(_ s: Sock) {
+    guard let peer = links.removeValue(forKey: s) else { return }
+    links[peer] = nil
+    post((peer.device, peer.kind, .closed(peer.raw)))
+    post((s.device, s.kind, .closed(s.raw)))
+  }
+  func drain() {
+    var steps = 0
+    while !queues.isEmpty {
+      steps += 1; precondition(steps < 400_000, "runaway")
+      let k = queues.keys.randomElement(using: &rng)!
+      let e = queues[k]!.removeFirst()
+      if queues[k]!.isEmpty { queues[k] = nil }
+      devices[e.0].event(e.1, e.2)
+    }
+  }
+  func advance(_ ms: UInt64 = 1000) { now += ms; for g in games { g.tick() }; drain() }
+  func add(host: Bool, topology: Topology) {
+    let i = devices.count
+    let network = RoomNetwork(identity: Identity(name: "R\(i)"), host: host, topology: topology,
+                              isPrivate: false, clock: { [unowned self] in self.now })
+    let game = NetworkGame(network: network) { [weak self] s in self?.screens[i] = s }
+    devices.append(network); games.append(game)
+    for kind: RadioKind in [.lan, .appleP2P, .ble] {
+      network.addRadio(kind, RealisticRadio(bus: self, device: i, kind: kind))
+    }
+    game.start(); drain()
+    // Late joiners see already advertised hosts.
+    for (other, values) in adverts where other != i {
+      for (kind, name) in values { post((i, kind, .found(rawID(other, name), name))) }
+    }
+    drain()
+  }
+  func table(_ i: Int) -> Snapshot? { if case .table(let s) = screens[i] { return s }; return nil }
+}
+final class RealisticRadio: RadioLink {
+  unowned let bus: RealisticBus
+  let device: Int, kind: RadioKind
+  init(bus: RealisticBus, device: Int, kind: RadioKind) { self.bus = bus; self.device = device; self.kind = kind }
+  func start() {}
+  func advertise(_ name: String) { bus.advertise(device, kind, name) }
+  func connect(_ id: String) { bus.connect(device, kind, id) }
+  func disconnect(_ id: String) { bus.disconnect(.init(device: device, kind: kind, raw: id)) }
+  func write(_ data: Data, to id: String) throws { try bus.write(.init(device: device, kind: kind, raw: id), data) }
+  func stop() { for s in Array(bus.links.keys) where s.device == device && s.kind == kind { bus.disconnect(s) } }
+}
+func testRealistic(_ n: Int, _ topology: Topology, round: Int) {
+  let bus = RealisticBus()
+  bus.add(host: true, topology: topology)
+  for i in 1..<n {
+    bus.add(host: false, topology: .mesh)
+    precondition(bus.devices[i].rooms.count == 1, "guest \(i) sees \(bus.devices[i].rooms.count) rooms")
+    bus.games[i].join(bus.devices[i].rooms[0].id); bus.drain()
+    for _ in 0..<3 { bus.advance() }
+  }
+  for _ in 0..<5 { bus.advance() }
+  if bus.devices[0].pending.count != n - 1 {
+    for k in 0..<n { print("--- device \(k) host=\(bus.devices[k].host) count=\(bus.devices[k].journal.count) disc=\(bus.devices[k].rooms) status=\(bus.devices[k].status)"); print(bus.devices[k].journal.joined(separator: "\n")) }
+    fatalError("pending \(bus.devices[0].pending.count) n=\(n) \(topology)")
+  }
+  for r in bus.devices[0].pending { bus.games[0].approve(r.id, allow: true) }
+  bus.drain()
+  for _ in 0..<3 { bus.advance() }
+  for i in 1..<n { precondition(bus.devices[i].accepted, "guest \(i) not accepted") }
+  bus.games[0].begin(); bus.drain()
+  for _ in 0..<15 { bus.advance() }
+  for i in 0..<n {
+    guard let s = bus.table(i), s.phase == .confirm else {
+      fatalError("device \(i) not at confirm: \(String(describing: bus.screens[i]))\n" + bus.devices[i].journal.joined(separator: "\n"))
+    }
+  }
+  for i in 0..<n { bus.games[i].act(.approve, step: bus.table(i)!.step) }
+  bus.drain()
+  var guardSteps = 0
+  while bus.table(0)!.phase != .done {
+    guardSteps += 1; precondition(guardSteps < 400, "stalled in \(bus.table(0)!.phase)")
+    bus.advance()
+    guard let s0 = bus.table(0), case .play = s0.phase else {
+      if let s0 = bus.table(0), s0.phase == .choose, let i = (0..<n).first(where: { bus.table($0)!.me == s0.turn }) {
+        let s = bus.table(i)!; if s.waiting.contains(s.me) { bus.games[i].act(.draw, step: s.step) }
+      }
+      continue
+    }
+    if let i = (0..<n).first(where: { bus.table($0)!.me == s0.turn }) {
+      let s = bus.table(i)!
+      if s.phase == .play, s.waiting.contains(s.me) { bus.games[i].act(.discard(s.hand[0].id, win: false), step: s.step) }
+    }
+  }
+  for _ in 0..<10 { bus.advance() }
+  for i in 0..<n where bus.table(i)!.rows.map(\.seat) != bus.table(0)!.rows.map(\.seat) {
+    for k in 0..<n { let s = bus.table(k)!; print("dev \(k) phase=\(s.phase) step=\(s.step) rows=\(s.rows.map(\.seat)) metrics=\(bus.devices[k].metrics.map { "\($0.path) ready=\($0.ready)" })") }
+    print(bus.devices[i].journal.joined(separator: "\n"))
+    fatalError("result mismatch on device \(i), n=\(n) \(topology)")
+  }
+  if round == 0 { print("PASS realistic \(n) \(topology.rawValue): renamed adverts, 3 radios, shuffled callbacks") }
+  for g in bus.games { g.stop() }
+}
+for n in [2, 3, 4] { for t in [Topology.star, .mesh] { for r in 0..<5 { testRealistic(n, t, round: r) } } }

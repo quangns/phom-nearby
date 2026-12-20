@@ -65,7 +65,8 @@ final class NetworkGame {
            rooms: network.room == nil ? network.rooms : [], members: names, pending: network.pending,
            invite: network.locked ? nil : network.invite, status: network.status,
            canStart: network.host && table == nil && !network.admitted.isEmpty &&
-             network.admitted.allSatisfy(network.active), metrics: network.metrics)))
+             network.admitted.allSatisfy(network.active), metrics: network.metrics,
+           notices: network.notices, journal: network.journal)))
     }
   }
   private func readiness() throws {

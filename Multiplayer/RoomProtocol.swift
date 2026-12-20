@@ -115,6 +115,8 @@ struct RoomLobby {
   let status: String
   let canStart: Bool
   let metrics: [PeerMetrics]
+  var notices: [String] = []
+  var journal: [String] = []
 }
 
 // A radio emits ordered bytes over transient physical connection IDs.

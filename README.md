@@ -1,4 +1,6 @@
-# Phỏm Nearby 0.2.0 — iOS + Android (mã nguồn thử nghiệm)
+# Phỏm Nearby 0.2.1 — iOS + Android (mã nguồn thử nghiệm)
+
+> **0.2.1:** sửa kết nối iPhone–iPhone: hiện lỗi quyền Mạng cục bộ/Bluetooth trên màn hình, giữ gói BLE đến sớm, thêm Nhật ký kết nối trong phòng chờ, thêm bộ test mô phỏng sát thực tế. Cách kiểm tra trên 2 iPhone: xem NGHIEM-THU-iPhone.md.
 
 Game Phỏm ngoại tuyến 2–4 người; phiên bản nâng cấp từ 0.1.0. Không cần máy chủ Internet. Lõi chia bài mật mã cũ được giữ, giao thức mạng mới mang phiên bản 2 (không tương thích với 0.1). Android có project client thử nghiệm sử dụng cùng lõi Swift qua JNI, chưa có APK.
 
@@ -49,7 +51,7 @@ Radio priority mặc định: LAN → Aware → Apple P2P-enabled → BLE. Apple
 
 ## Kiểm thử
 
-Trên Mac: bash Tests/run.sh, bash Tests/check-ios.sh (build unsigned Simulator/iPhone bằng Xcode). Trên Linux, cần Swift 6.1+ và libsodium có Ristretto255.
+Tests/Linux-v3.txt là kết quả mới nhất (0.2.1), gồm bộ RealisticBus. Trên Mac: bash Tests/run.sh, bash Tests/check-ios.sh (build unsigned Simulator/iPhone bằng Xcode). Trên Linux, cần Swift 6.1+ và libsodium có Ristretto255.
 
 Tests/Linux-v2.txt là kết quả Swift Linux mới: kiểm thử cũ + 6 tổ hợp Star/Mesh 2–4, phòng riêng, duyệt/từ chối, token sai/hết hạn, segmentation, bỏ một packet trước ACK, Wi-Fi → BLE, mất mọi đường và trở lại LAN giữa ván, đếm cạnh trực tiếp và so sánh kết quả. Tests/Linux.txt là lịch sử 0.1, không phải bằng chứng test radio. Tests/Bridge-Linux.txt ghi smoke test C ABI trên thư viện .so Linux; không phải APK hoặc test Android.
 

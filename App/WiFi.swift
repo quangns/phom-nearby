@@ -28,8 +28,13 @@ final class WiFi: RadioLink {
     let b = NWBrowser(for: .bonjour(type: type, domain: nil), using: parameters)
     browser = b
     b.stateUpdateHandler = { [weak self] state in
-      if case .failed(let error) = state, let self, !self.stopped {
-        self.event(.error(error.localizedDescription)); self.browser = nil
+      guard let self, !self.stopped else { return }
+      // iOS reports a denied Local Network permission (or no usable Wi-Fi) as
+      // .waiting, not .failed. Surface it instead of searching silently forever.
+      if case .waiting(let error) = state { self.event(.error(Self.explain(error))) }
+      if case .ready = state { self.event(.error(""))  }
+      if case .failed(let error) = state {
+        self.event(.error(Self.explain(error))); self.browser?.cancel(); self.browser = nil
         for id in self.endpoints.keys { self.event(.lost(id)) }
         self.endpoints.removeAll()
         self.queue.asyncAfter(deadline: .now() + 3) { [weak self] in self?.start() }
@@ -66,8 +71,10 @@ final class WiFi: RadioLink {
         self.open(c, id: "in:" + UUID().uuidString)
       }
       l.stateUpdateHandler = { [weak self] state in
-        if case .failed(let error) = state, let self, !self.stopped {
-          self.event(.error(error.localizedDescription)); self.listener = nil
+        guard let self, !self.stopped else { return }
+        if case .waiting(let error) = state { self.event(.error(Self.explain(error))) }
+        if case .failed(let error) = state {
+          self.event(.error(Self.explain(error))); self.listener?.cancel(); self.listener = nil
           self.queue.asyncAfter(deadline: .now() + 3) { [weak self] in
             if let self, let name = self.advertised { self.advertise(name) }
           }
@@ -80,6 +87,16 @@ final class WiFi: RadioLink {
         if let self, let name = self.advertised { self.advertise(name) }
       }
     }
+  }
+  /// Plain-language reason for the most common real-device failures.
+  static func explain(_ error: NWError) -> String {
+    if case .dns(let code) = error, code == -65570 /* kDNSServiceErr_PolicyDenied */ {
+      return "iPhone chặn quyền Mạng cục bộ. Vào Cài đặt > Quyền riêng tư & Bảo mật > Mạng cục bộ, bật Phỏm, rồi mở lại bàn."
+    }
+    if case .posix(let code) = error, code == .ENETDOWN || code == .ENETUNREACH {
+      return "Chưa có Wi-Fi. Bật Wi-Fi (không cần Internet) trên cả hai máy."
+    }
+    return error.localizedDescription
   }
   func connect(_ id: String) {
     guard !stopped, sockets[id] == nil, let endpoint = endpoints[id], sockets.count < 24 else { return }

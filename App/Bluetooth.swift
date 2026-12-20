@@ -25,10 +25,22 @@ final class Bluetooth: NSObject, RadioLink, CBPeripheralManagerDelegate, CBCentr
   private var subscribers: [String: CBCentral] = [:]
   private var outgoing: [String: Data] = [:]
   private var inspectedAt: [String: Date] = [:]
+  // Notifications that arrive before didUpdateNotificationStateFor fires.
+  private var early: [String: [Data]] = [:]
   init(_ queue: DispatchQueue, _ event: @escaping (LinkEvent) -> Void) {
     self.queue = queue; self.event = event; super.init()
   }
   private func cid(_ p: CBPeripheral) -> String { "c:" + p.identifier.uuidString }
+  private func explain(_ state: CBManagerState) -> String {
+    switch state {
+    case .unauthorized:
+      return "Phỏm chưa được cấp quyền Bluetooth. Vào Cài đặt > Phỏm, bật Bluetooth, rồi mở lại bàn."
+    case .poweredOff:
+      return "Bluetooth đang tắt. Bật Bluetooth trong Trung tâm điều khiển hoặc Cài đặt."
+    case .unsupported: return "Máy này không hỗ trợ Bluetooth LE."
+    default: return "Bluetooth tạm thời không khả dụng."
+    }
+  }
   private func sid(_ p: CBCentral) -> String { "s:" + p.identifier.uuidString }
   func start() {
     guard !stopped, client == nil else { return }
@@ -47,6 +59,7 @@ final class Bluetooth: NSObject, RadioLink, CBPeripheralManagerDelegate, CBCentr
   func peripheralManagerDidUpdateState(_ p: CBPeripheralManager) {
     guard !stopped else { return }
     if p.state == .poweredOn {
+      event(.error(""))
       if added { beginAdvertising(); return }
       let service = CBMutableService(type: serviceID, primary: true)
       let channel = CBMutableCharacteristic(type: channelID, properties: [.notify,.writeWithoutResponse],
@@ -57,7 +70,7 @@ final class Bluetooth: NSObject, RadioLink, CBPeripheralManagerDelegate, CBCentr
       added = false
       let ids = Array(subscribers.keys); subscribers.removeAll()
       for id in ids { outgoing[id] = nil; event(.closed(id)) }
-      event(.error("Bluetooth không khả dụng."))
+      event(.error(explain(p.state)))
     }
   }
   func peripheralManager(_ p: CBPeripheralManager, didAdd service: CBService, error: Error?) {
@@ -99,11 +112,13 @@ final class Bluetooth: NSObject, RadioLink, CBPeripheralManagerDelegate, CBCentr
   func centralManagerDidUpdateState(_ c: CBCentralManager) {
     guard !stopped else { return }
     if c.state == .poweredOn {
+      event(.error(""))
       c.scanForPeripherals(withServices: [serviceID], options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
     } else if c.state != .unknown {
       let ids = Array(ready); ready.removeAll(); channels.removeAll(); attempting.removeAll()
       for id in ids { outgoing[id] = nil; event(.closed(id)) }
-      event(.error("Bluetooth không khả dụng."))
+      early.removeAll()
+      event(.error(explain(c.state)))
     }
   }
   func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral,
@@ -139,7 +154,7 @@ final class Bluetooth: NSObject, RadioLink, CBPeripheralManagerDelegate, CBCentr
   func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) { ended(p) }
   private func ended(_ p: CBPeripheral) {
     let id = cid(p)
-    attempting.remove(id); channels[id] = nil; outgoing[id] = nil
+    attempting.remove(id); channels[id] = nil; outgoing[id] = nil; early[id] = nil
     if ready.remove(id) != nil && !stopped { event(.closed(id)) }
     want.remove(id)
   }
@@ -166,13 +181,24 @@ final class Bluetooth: NSObject, RadioLink, CBPeripheralManagerDelegate, CBCentr
           self.client?.cancelPeripheralConnection(p)
         }
       }
-    } else if ready.contains(id) && c.uuid == channelID { event(.bytes(id,data)) }
+    } else if c.uuid == channelID {
+      if ready.contains(id) { event(.bytes(id,data)) }
+      else if want.contains(id) {
+        // The host writes its hello as soon as it sees our subscription; that
+        // notification can be delivered before the subscribe confirmation.
+        // Dropping it would make every BLE handshake time out.
+        if (early[id]?.count ?? 0) < 128 { early[id, default: []].append(data) } else { disconnect(id) }
+      }
+    }
   }
   func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor c: CBCharacteristic, error: Error?) {
     let id = cid(p)
     guard c.isNotifying, error == nil else { disconnect(id); return }
     attempting.remove(id)
-    if ready.insert(id).inserted { event(.connected(id)) }
+    if ready.insert(id).inserted {
+      event(.connected(id))
+      for data in early.removeValue(forKey: id) ?? [] where ready.contains(id) { event(.bytes(id,data)) }
+    }
   }
   func peripheralIsReady(toSendWriteWithoutResponse p: CBPeripheral) { flush() }
   func write(_ data: Data, to id: String) throws {

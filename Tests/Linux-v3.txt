@@ -1,0 +1,22 @@
+Swift 6.1.3, Linux x86_64, libsodium system; in-memory radio simulation (RadioBus + RealisticBus: renamed Bonjour adverts, LAN+P2P+BLE at once, shuffled callbacks). No Apple SDK / physical radios.
+PASS 2 seats, 30 signed messages, 7 draws, 0 captures
+PASS 3 seats, 53 signed messages, 9 draws, 2 captures
+PASS 4 seats, 92 signed messages, 15 draws, 0 captures
+PASS room with 1 device(s), 7 manual actions
+PASS room with 2 device(s), 15 manual actions
+PASS room with 3 device(s), 23 manual actions
+PASS room with 4 device(s), 31 manual actions
+Peer 2 ended: Chủ phòng đã từ chối yêu cầu.
+PASS v2 wrong room token / host rejection
+PASS v2 2 Star, private=false, direct edges=1, failover=true
+PASS v2 2 Full Mesh, private=true, direct edges=1, failover=true
+PASS v2 3 Star, private=false, direct edges=2, failover=true
+PASS v2 3 Full Mesh, private=true, direct edges=3, failover=true
+PASS v2 4 Star, private=false, direct edges=3, failover=true
+PASS v2 4 Full Mesh, private=true, direct edges=6, failover=true
+PASS realistic 2 Star: renamed adverts, 3 radios, shuffled callbacks
+PASS realistic 2 Full Mesh: renamed adverts, 3 radios, shuffled callbacks
+PASS realistic 3 Star: renamed adverts, 3 radios, shuffled callbacks
+PASS realistic 3 Full Mesh: renamed adverts, 3 radios, shuffled callbacks
+PASS realistic 4 Star: renamed adverts, 3 radios, shuffled callbacks
+PASS realistic 4 Full Mesh: renamed adverts, 3 radios, shuffled callbacks

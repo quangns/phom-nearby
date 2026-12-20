@@ -49,6 +49,10 @@ final class RoomNetwork {
   private var attempts: [String: UInt64] = [:]
   private var radios: [RadioKind: RadioLink] = [:]
   private var errors: [RadioKind: String] = [:]
+  // Short, human-readable connection journal shown in the lobby so a failed
+  // pairing on real devices can be diagnosed without Xcode attached.
+  private(set) var journal: [String] = []
+  private var journalStart: UInt64?
   private let clock: () -> UInt64
   private var stopped = false
   private var lastChange: UInt64 = 0
@@ -141,6 +145,9 @@ final class RoomNetwork {
   }
   var roster: [Bytes] { [identity.entry] + admitted.compactMap { peers[$0]?.entry } }
   func entry(_ id: String) -> Bytes? { allowed[id] ?? peers[id]?.entry }
+  private func peerName(_ id: String) -> String {
+    peers[id]?.player.name ?? (allowed[id].flatMap { try? Player($0).name }) ?? String(id.prefix(6)).uppercased()
+  }
   var peerIDs: [String] { allowed.keys.sorted() }
   func lockRoster(_ entries: [Bytes]) throws {
     try check(!locked && (2...4).contains(entries.count) && entries.contains(identity.entry))
@@ -180,12 +187,38 @@ final class RoomNetwork {
     }
   }
   var status: String {
-    if host { return locked ? "Đang thiết lập các kết nối đã xác thực…" : "Chờ yêu cầu tham gia." }
-    if room == nil { return rooms.isEmpty ? "Đang tìm phòng công khai… Có thể quét QR." : "Chọn một phòng." }
+    if host {
+      if locked { return "Đang thiết lập các kết nối đã xác thực…" }
+      return admitted.isEmpty && pending.isEmpty
+        ? "Chờ yêu cầu tham gia. Máy kia bấm “Tìm bàn” (không bấm “Tạo bàn”) hoặc quét QR."
+        : "Chờ yêu cầu tham gia."
+    }
+    if room == nil {
+      return rooms.isEmpty
+        ? "Đang tìm bàn công khai… Chỉ một máy tạo bàn; hai máy chọn cùng kiểu kết nối. Bàn riêng thì quét QR."
+        : "Chọn một bàn."
+    }
     if accepted { return locked ? "Đang đồng bộ kết nối…" : "Đã được duyệt. Chờ chủ phòng." }
     return "Đang kết nối / chờ chủ phòng duyệt."
   }
   private func key(_ kind: RadioKind, _ raw: String) -> String { "\(kind.rawValue):\(raw)" }
+  /// Radio problems reported by the platform adapters (permission, power, policy).
+  var notices: [String] {
+    errors.sorted { $0.key.rawValue < $1.key.rawValue }.map { $0.key.label + ": " + $0.value }
+  }
+  private func note(_ kind: RadioKind, _ text: String) {
+    let now = clock()
+    let start = journalStart ?? now
+    journalStart = start
+    let seconds = (now >= start ? now - start : 0) / 1000
+    journal.append(String(format: "%4llus  ", seconds) + kind.label + "  " + text)
+    if journal.count > 40 { journal.removeFirst(journal.count - 40) }
+  }
+  private func describe(_ advert: Advert?) -> String {
+    guard let a = advert else { return "thiết bị (không có thông tin phòng)" }
+    if !a.host { return "khách " + a.tag.prefix(6).uppercased() }
+    return (a.visible ? "bàn " : "bàn ẩn ") + (a.label.isEmpty ? a.room : a.label)
+  }
   private func changed() { if !stopped { onChange() } }
   func event(_ kind: RadioKind, _ event: LinkEvent) {
     guard !stopped else { return }
@@ -195,10 +228,13 @@ final class RoomNetwork {
       let parsed = Advert.parse(label)
       let old = discovery[k]
       discovery[k] = Discovery(kind: kind, raw: raw, advert: parsed)
+      if old == nil || old?.advert != parsed { note(kind, "thấy " + describe(parsed)) }
+      // A successful discovery proves the radio and its permission work.
+      if errors[kind] != nil { errors[kind] = nil; changed() }
       if room != nil { connectWanted() }
       if old == nil || old?.advert != parsed { changed() }
     case .lost(let raw):
-      discovery[key(kind,raw)] = nil
+      if let old = discovery.removeValue(forKey: key(kind,raw)) { note(kind, "mất " + describe(old.advert)) }
       changed()
     case .connected(let raw):
       let k = key(kind,raw)
@@ -207,6 +243,8 @@ final class RoomNetwork {
       }
       let p = Path(kind, raw, now: clock())
       paths[k] = p
+      errors[kind] = nil
+      note(kind, "mở kết nối, đang bắt tay")
       do {
         let hello = PhysicalHello(version: 2, room: room!, entry: Data(identity.entry), nonce: Data(p.nonce))
         try write([1] + Bytes(JSONEncoder().encode(hello)), path: p)
@@ -220,14 +258,26 @@ final class RoomNetwork {
           guard paths[k] != nil else { break }
           try handle(message, path: p)
         }
-      } catch { close(k) }
+      } catch {
+        note(kind, p.peer == nil ? "bắt tay bị từ chối (khác phòng, khác phiên bản hoặc mã mời sai)"
+                                 : "gói tin không hợp lệ, đóng đường truyền")
+        close(k)
+      }
     case .closed(let raw):
       let k = key(kind,raw)
-      let id = paths.removeValue(forKey: k)?.peer
+      let removed = paths.removeValue(forKey: k)
+      let id = removed?.peer
+      if let removed { note(kind, removed.peer == nil ? "đóng trước khi xác thực" : "mất kết nối tới " + peerName(removed.peer!)) }
       attempts[k] = clock()
       if let id { flush(id) }
       changed()
     case .error(let message):
+      // An empty message means the adapter recovered (e.g. permission granted).
+      if message.isEmpty {
+        if errors.removeValue(forKey: kind) != nil { note(kind, "đã hoạt động lại"); changed() }
+        return
+      }
+      if errors[kind] != message { note(kind, "lỗi: " + message) }
       errors[kind] = message
       changed()
     }
@@ -249,7 +299,10 @@ final class RoomNetwork {
         // The cryptographic handshake rejects non-room devices.
         want = true
       }
-      if want { attempts[k] = now; radios[d.kind]?.connect(d.raw) }
+      if want {
+        if attempts[k] == nil { note(d.kind, "gọi tới " + describe(d.advert)) }
+        attempts[k] = now; radios[d.kind]?.connect(d.raw)
+      }
     }
   }
   private func write(_ data: Bytes, path: Path) throws {
@@ -309,6 +362,7 @@ final class RoomNetwork {
       if let existing = peers[id] { try check(existing.entry == entry) }
       else { peers[id] = try ReliablePeer(local: identity, entry: entry) }
       p.peer = id; p.lastSeen = clock()
+      note(p.kind, "đã xác thực với " + peerName(id))
       flush(id); changed()
       return
     }

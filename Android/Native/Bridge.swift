@@ -44,7 +44,7 @@ private final class NativeRoom {
              "members":r.members,"status":r.status,"canStart":r.canStart,"invite":r.invite?.code ?? "",
              "rooms":r.rooms.map { ["id":$0.id,"name":$0.name,"paths":$0.paths] },
              "pending":r.pending.map { ["id":$0.id,"name":$0.name,"fingerprint":$0.fingerprint] },
-             "metrics":metrics(r.metrics)]
+             "metrics":metrics(r.metrics),"notices":r.notices,"journal":r.journal]
     case .table(let s):
       let phase: String
       switch s.phase {

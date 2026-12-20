@@ -341,7 +341,13 @@ struct Root: View {
         Button { inviteSheet = true } label: { Label("Quét QR / mã mời", systemImage: "qrcode.viewfinder") }
           .buttonStyle(ActionStyle(primary: false))
       }
+      ForEach(r.notices, id: \.self) { notice in
+        Label(notice, systemImage: "exclamationmark.triangle.fill")
+          .font(.footnote).foregroundStyle(.orange)
+          .frame(maxWidth: .infinity, alignment: .leading).panel()
+      }
       ConnectionMetricsView(metrics: r.metrics)
+      ConnectionJournalView(lines: r.journal)
       if mode != .bluetooth { AwarePairingControls() }
       Text("Đối chiếu mã và danh sách người chơi trước khi chia bài. Giữ app mở khi chơi.")
         .foregroundStyle(Color.mist).font(.caption).multilineTextAlignment(.center)
@@ -448,6 +454,26 @@ struct Root: View {
       }
       Button("Về trang đầu") { store.leave() }.buttonStyle(ActionStyle())
     }
+  }
+}
+
+// Lets a player read (and copy) what each radio saw on a real device.
+struct ConnectionJournalView: View {
+  let lines: [String]
+  @State private var open = false
+  var body: some View {
+    DisclosureGroup(isExpanded: $open) {
+      VStack(alignment: .leading, spacing: 4) {
+        if lines.isEmpty { Text("Chưa có sự kiện nào.").foregroundStyle(Color.mist) }
+        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+          Text(line).font(.caption2.monospaced()).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        Button("Sao chép nhật ký") { UIPasteboard.general.string = lines.joined(separator: "\n") }
+          .font(.caption.bold()).foregroundStyle(Color.gold).padding(.top, 4)
+      }.textSelection(.enabled)
+    } label: {
+      Text("Nhật ký kết nối (\(lines.count))").font(.caption.bold())
+    }.tint(Color.gold).panel()
   }
 }
 
