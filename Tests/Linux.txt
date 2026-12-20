@@ -1,0 +1,11 @@
+Core Swift tests — Linux x86_64. No Apple SDK or physical devices.
+Swift version 6.1.2 (swift-6.1.2-RELEASE)
+Target: x86_64-unknown-linux-gnu
+libsodium 1.0.18
+PASS 2 seats, 30 signed messages, 7 draws, 0 captures
+PASS 3 seats, 53 signed messages, 9 draws, 2 captures
+PASS 4 seats, 92 signed messages, 15 draws, 0 captures
+PASS room with 1 device(s), 7 manual actions
+PASS room with 2 device(s), 15 manual actions
+PASS room with 3 device(s), 23 manual actions
+PASS room with 4 device(s), 31 manual actions

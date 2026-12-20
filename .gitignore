@@ -1,0 +1,9 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+Android/.gradle/
+Android/local.properties
+Android/app/build/
+Android/app/src/main/jniLibs/

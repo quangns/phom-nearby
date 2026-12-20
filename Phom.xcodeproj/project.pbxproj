@@ -1,0 +1,369 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+        A65E066C8A4A43E383B5DF47 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Multiplayer/NearbySession.swift"; sourceTree = "<group>"; };
+        789D9DCCBCDFADC5B413984C = { isa = PBXBuildFile; fileRef = A65E066C8A4A43E383B5DF47; };
+        2C16130E4BDA7CFE7433CD5D = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Multiplayer/RoomProtocol.swift"; sourceTree = "<group>"; };
+        C23318EFFA9B29C1C48DFF0A = { isa = PBXBuildFile; fileRef = 2C16130E4BDA7CFE7433CD5D; };
+        A906ECA9F2B0F6ECE51DFE0F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Multiplayer/RoomNetwork.swift"; sourceTree = "<group>"; };
+        C8C6080A3F4D9F4DB4FC0996 = { isa = PBXBuildFile; fileRef = A906ECA9F2B0F6ECE51DFE0F; };
+        79E7B7480877F564BA87C0A1 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Multiplayer/ReliablePeer.swift"; sourceTree = "<group>"; };
+        C3708B1C0F759FD41BD5B9D0 = { isa = PBXBuildFile; fileRef = 79E7B7480877F564BA87C0A1; };
+        8B20ECE8D6CE51966356B14F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Multiplayer/LinkCrypto.swift"; sourceTree = "<group>"; };
+        0BAAEB798038C55C129630AC = { isa = PBXBuildFile; fileRef = 8B20ECE8D6CE51966356B14F; };
+        160DF45980CBFB80227D7633 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Core/NetworkGame.swift"; sourceTree = "<group>"; };
+        4FD22BD73F13D002A014EA52 = { isa = PBXBuildFile; fileRef = 160DF45980CBFB80227D7633; };
+        5749EC3391C8C83C4D4F10CC = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/WiFiAwareRadio.swift"; sourceTree = "<group>"; };
+        5620026B65AD968C40CDAB3B = { isa = PBXBuildFile; fileRef = 5749EC3391C8C83C4D4F10CC; };
+        BA9ED8538E888FE278305115 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/QRInvite.swift"; sourceTree = "<group>"; };
+        E7EF06B821CE926F3638697C = { isa = PBXBuildFile; fileRef = BA9ED8538E888FE278305115; };
+        C1B537C12305D0EC5547C64B = { isa = PBXGroup; children = (A65E066C8A4A43E383B5DF47, 364C5EF0EF74E1F58704D440, 2C16130E4BDA7CFE7433CD5D, A906ECA9F2B0F6ECE51DFE0F, 79E7B7480877F564BA87C0A1, 8B20ECE8D6CE51966356B14F, ); sourceTree = "<group>"; name = Multiplayer; };
+		E0C46FC9C6960273B8657C66 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			path = "App/Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		4F66208D2DE2CB612CE89E88 = {
+			isa = PBXBuildFile;
+			fileRef = E0C46FC9C6960273B8657C66;
+		};
+		D4E13624E90B3F5E878A71C7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Bluetooth.swift";
+			sourceTree = "<group>";
+		};
+		0E15F009CE09778928631989 = {
+			isa = PBXBuildFile;
+			fileRef = D4E13624E90B3F5E878A71C7;
+		};
+		6369DC742A95EBC621FC73D5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Board.swift";
+			sourceTree = "<group>";
+		};
+		AA528F72130E7A9D10E2A5E0 = {
+			isa = PBXBuildFile;
+			fileRef = 6369DC742A95EBC621FC73D5;
+		};
+		A2CDD2B51B9CC7AF9D7B2D55 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "App/Info.plist";
+			sourceTree = "<group>";
+		};
+		31212AE03E4E83D75AED4D31 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/PhomApp.swift";
+			sourceTree = "<group>";
+		};
+		1262CE15E883BA761EAF1073 = {
+			isa = PBXBuildFile;
+			fileRef = 31212AE03E4E83D75AED4D31;
+		};
+		CFE0EB6E4BB63A7D0998194B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.xml";
+			path = "App/PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+		};
+		46D410092AE2FB0C2D500140 = {
+			isa = PBXBuildFile;
+			fileRef = CFE0EB6E4BB63A7D0998194B;
+		};
+		94B21F8E771DF0F83D0E79D9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/WiFi.swift";
+			sourceTree = "<group>";
+		};
+		6086A59C6C9E87B8A14F7C24 = {
+			isa = PBXBuildFile;
+			fileRef = 94B21F8E771DF0F83D0E79D9;
+		};
+		FC4A695F02A8A53A129DCB9A = {
+			isa = PBXGroup;
+			children = (5749EC3391C8C83C4D4F10CC, BA9ED8538E888FE278305115, E0C46FC9C6960273B8657C66, D4E13624E90B3F5E878A71C7, 6369DC742A95EBC621FC73D5, A2CDD2B51B9CC7AF9D7B2D55, 31212AE03E4E83D75AED4D31, CFE0EB6E4BB63A7D0998194B, 94B21F8E771DF0F83D0E79D9, );
+			sourceTree = "<group>";
+			name = App;
+		};
+		364C5EF0EF74E1F58704D440 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Multiplayer/Primitives.swift";
+			sourceTree = "<group>";
+		};
+		C21F4D833A296444CB2A3926 = {
+			isa = PBXBuildFile;
+			fileRef = 364C5EF0EF74E1F58704D440;
+		};
+		F7F64514C55779262BD31E61 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Core/Rules.swift";
+			sourceTree = "<group>";
+		};
+		279649FD0B2E97CCE21E8E63 = {
+			isa = PBXBuildFile;
+			fileRef = F7F64514C55779262BD31E61;
+		};
+		0EC14485969C635AF3DEDEA3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Core/Shuffle.swift";
+			sourceTree = "<group>";
+		};
+		D796FE070A34B65B3A54E39F = {
+			isa = PBXBuildFile;
+			fileRef = 0EC14485969C635AF3DEDEA3;
+		};
+		BE927D37FED97E89CB7A66A2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Core/Table.swift";
+			sourceTree = "<group>";
+		};
+		8DD8AD8CEAD3F9659885AC89 = {
+			isa = PBXBuildFile;
+			fileRef = BE927D37FED97E89CB7A66A2;
+		};
+		BD274922252D2FD24CF49587 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Core/Transport.swift";
+			sourceTree = "<group>";
+		};
+		BF233411B25FB0218EA28EB4 = {
+			isa = PBXBuildFile;
+			fileRef = BD274922252D2FD24CF49587;
+		};
+		68836C550EE20FAE0E06B299 = {
+			isa = PBXGroup;
+			children = (160DF45980CBFB80227D7633, F7F64514C55779262BD31E61, 0EC14485969C635AF3DEDEA3, BE927D37FED97E89CB7A66A2, BD274922252D2FD24CF49587, );
+			sourceTree = "<group>";
+			name = Core;
+		};
+		213DA4984836F32F791BF18A = {
+			isa = PBXFileReference;
+			lastKnownFileType = text;
+			path = "Tests/Linux.txt";
+			sourceTree = "<group>";
+		};
+		5F95E92DE4211CF6530C1DB1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.script.sh";
+			path = "Tests/check-ios.sh";
+			sourceTree = "<group>";
+		};
+		FBA55BD774524008F25ED52F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Tests/main.swift";
+			sourceTree = "<group>";
+		};
+		0D97C28E2C60DF14413F5121 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.script.sh";
+			path = "Tests/run.sh";
+			sourceTree = "<group>";
+		};
+		39FDEC1194D94212B871A28B = {
+			isa = PBXGroup;
+			children = (213DA4984836F32F791BF18A, 5F95E92DE4211CF6530C1DB1, FBA55BD774524008F25ED52F, 0D97C28E2C60DF14413F5121, );
+			sourceTree = "<group>";
+			name = Tests;
+		};
+		04478D7EFFA33639C37167D3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.xcframework";
+			path = "Vendor/Clibsodium.xcframework";
+			sourceTree = "<group>";
+		};
+		D1D9B49E8E5ECB096FCCDF75 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text;
+			path = "Vendor/LICENSE-libsodium.txt";
+			sourceTree = "<group>";
+		};
+		03603ECEA378B5D88CFD2064 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text;
+			path = "Vendor/LICENSE-swift-sodium.txt";
+			sourceTree = "<group>";
+		};
+		D96159FF30AF16EA68B338C5 = {
+			isa = PBXGroup;
+			children = (04478D7EFFA33639C37167D3, D1D9B49E8E5ECB096FCCDF75, 03603ECEA378B5D88CFD2064, );
+			sourceTree = "<group>";
+			name = Vendor;
+		};
+		38A007151ABE87CC01A5B6E9 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "Phom.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		FE0A091FDBFB3E9C31B7A1BD = {
+			isa = PBXGroup;
+			children = (38A007151ABE87CC01A5B6E9, );
+			sourceTree = "<group>";
+			name = Products;
+		};
+		B28B7AF69320201D1CF206EB = {
+			isa = PBXGroup;
+			children = (C1B537C12305D0EC5547C64B, FC4A695F02A8A53A129DCB9A, 68836C550EE20FAE0E06B299, 39FDEC1194D94212B871A28B, D96159FF30AF16EA68B338C5, FE0A091FDBFB3E9C31B7A1BD, );
+			sourceTree = "<group>";
+		};
+		2EB56BE3C2D93CDAB0C52E67 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (789D9DCCBCDFADC5B413984C, E7EF06B821CE926F3638697C, 5620026B65AD968C40CDAB3B, 4FD22BD73F13D002A014EA52, 0BAAEB798038C55C129630AC, C3708B1C0F759FD41BD5B9D0, C8C6080A3F4D9F4DB4FC0996, C23318EFFA9B29C1C48DFF0A, 0E15F009CE09778928631989, AA528F72130E7A9D10E2A5E0, 1262CE15E883BA761EAF1073, 6086A59C6C9E87B8A14F7C24, C21F4D833A296444CB2A3926, 279649FD0B2E97CCE21E8E63, D796FE070A34B65B3A54E39F, 8DD8AD8CEAD3F9659885AC89, BF233411B25FB0218EA28EB4, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF39DD055C3EF8226FBE929D = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		87DF60DE337FB58864343E39 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (4F66208D2DE2CB612CE89E88, 46D410092AE2FB0C2D500140, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7082CC0B6FC1282FCEABD07A = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				"PRODUCT_NAME" = Phom;
+				"PRODUCT_BUNDLE_IDENTIFIER" = "vn.phomnearby.mobile";
+				"INFOPLIST_FILE" = "App/Info.plist";
+				"GENERATE_INFOPLIST_FILE" = NO;
+				"CURRENT_PROJECT_VERSION" = 2;
+				"MARKETING_VERSION" = "0.2.0";
+				"TARGETED_DEVICE_FAMILY" = 1;
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"SUPPORTS_MACCATALYST" = NO;
+				"CODE_SIGN_STYLE" = Automatic;
+                "CODE_SIGN_ENTITLEMENTS" = "App/Phom.entitlements";
+                "SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) PHOM_ENABLE_AWARE";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = AppIcon;
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsodium", );
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", );
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e", );
+				"SWIFT_INCLUDE_PATHS[sdk=iphoneos*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e/Headers/Clibsodium", );
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e_x86_64-simulator", );
+				"SWIFT_INCLUDE_PATHS[sdk=iphonesimulator*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e_x86_64-simulator/Headers/Clibsodium", );
+			};
+		};
+		639A7CA24D39909E713B47F7 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				"PRODUCT_NAME" = Phom;
+				"PRODUCT_BUNDLE_IDENTIFIER" = "vn.phomnearby.mobile";
+				"INFOPLIST_FILE" = "App/Info.plist";
+				"GENERATE_INFOPLIST_FILE" = NO;
+				"CURRENT_PROJECT_VERSION" = 2;
+				"MARKETING_VERSION" = "0.2.0";
+				"TARGETED_DEVICE_FAMILY" = 1;
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"SUPPORTS_MACCATALYST" = NO;
+				"CODE_SIGN_STYLE" = Automatic;
+                "CODE_SIGN_ENTITLEMENTS" = "App/Phom.entitlements";
+                "SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) PHOM_ENABLE_AWARE";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = AppIcon;
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsodium", );
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", );
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e", );
+				"SWIFT_INCLUDE_PATHS[sdk=iphoneos*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e/Headers/Clibsodium", );
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e_x86_64-simulator", );
+				"SWIFT_INCLUDE_PATHS[sdk=iphonesimulator*]" = ("$(inherited)", "$(SRCROOT)/Vendor/Clibsodium.xcframework/ios-arm64_arm64e_x86_64-simulator/Headers/Clibsodium", );
+			};
+		};
+		BB7B4EFBB1E8BE096BB865B6 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (7082CC0B6FC1282FCEABD07A, 639A7CA24D39909E713B47F7, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0E8A3AD980EC179856012B7E = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB7B4EFBB1E8BE096BB865B6;
+			buildPhases = (2EB56BE3C2D93CDAB0C52E67, AF39DD055C3EF8226FBE929D, 87DF60DE337FB58864343E39, );
+			buildRules = ();
+			dependencies = ();
+			name = Phom;
+			productName = Phom;
+			productReference = 38A007151ABE87CC01A5B6E9;
+			productType = "com.apple.product-type.application";
+		};
+		D08DD63EED508AD30D0CB0B4 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = YES;
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = DEBUG;
+				"DEBUG_INFORMATION_FORMAT" = dwarf;
+				"ONLY_ACTIVE_ARCH" = YES;
+				"ENABLE_TESTABILITY" = YES;
+				"SWIFT_STRICT_CONCURRENCY" = minimal;
+				"CLANG_ENABLE_OBJC_ARC" = YES;
+			};
+		};
+		811CB99F7A296F7846C18A7F = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = YES;
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"ONLY_ACTIVE_ARCH" = NO;
+				"ENABLE_TESTABILITY" = NO;
+				"SWIFT_STRICT_CONCURRENCY" = minimal;
+				"CLANG_ENABLE_OBJC_ARC" = YES;
+			};
+		};
+		329FBB3105CE1B50B3B26496 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (D08DD63EED508AD30D0CB0B4, 811CB99F7A296F7846C18A7F, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		98F54143AB4E86B28C3AFEE0 = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1600;
+				BuildIndependentTargetsInParallel = 1;
+			};
+			buildConfigurationList = 329FBB3105CE1B50B3B26496;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (vi, en, Base, );
+			mainGroup = B28B7AF69320201D1CF206EB;
+			productRefGroup = FE0A091FDBFB3E9C31B7A1BD;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (0E8A3AD980EC179856012B7E, );
+		};
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0;
+}
